@@ -23,11 +23,16 @@ COPY src ./src
 # Persisted, writable state lives under /data (mount this as an Unraid volume):
 #   /data/.claude   -> Claude Code / SDK config + credential cache
 #   /data/workspace -> the directory the agent reads/writes in
+# Privacy defaults: CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC is the master switch
+# that turns off Statsig telemetry, Sentry error reports, feedback and surveys.
+# DISABLE_AUTOUPDATER pins the bundled engine so it never updates inside the container.
 ENV HOME=/data \
     CLAUDE_CONFIG_DIR=/data/.claude \
     AGENT_WORKSPACE=/data/workspace \
     PORT=8080 \
-    NODE_ENV=production
+    NODE_ENV=production \
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
+    DISABLE_AUTOUPDATER=1
 
 RUN mkdir -p /data/workspace /data/.claude
 

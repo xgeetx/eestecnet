@@ -151,6 +151,19 @@ Persistent state lives under the mounted `/data` volume: `/data/.claude` (config
 - **`DEFAULT_PERMISSION_MODE=bypassPermissions`** lets the agent use every tool (including file edits and shell) without asking — necessary for unattended runs, but it means a prompt can make the agent read/write anything under the workspace and run commands in the container. The container is isolated and only `/data` is persisted, but treat prompts as trusted. For read-mostly use, set it to `default` and pass an `allowedTools` list per request.
 - **Keep your tokens secret.** `CLAUDE_CODE_OAUTH_TOKEN` and `APP_TOKEN` are masked in the Unraid UI; never commit them (`.env` is gitignored).
 
+### Privacy
+
+The image disables the bundled engine's non-model traffic by default (set in the Dockerfile):
+
+| Variable | Default | Disables |
+|---|---|---|
+| `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` | `1` | Statsig telemetry, Sentry error reports, feedback, surveys |
+| `DISABLE_AUTOUPDATER` | `1` | auto-update of the bundled engine (the image is your pinned version) |
+
+Set either to `0` if you want that traffic back. Your prompts and any files the agent reads still go to Anthropic's model API — that's unavoidable.
+
+**Subscription = Consumer terms.** Because billing uses a subscription OAuth token, this falls under Anthropic's Consumer terms, where conversations may be used for model training unless you opt out. Set your preference at **claude.ai → Settings → Privacy**. (If you ever need contractual no-training / zero-retention, that requires an `ANTHROPIC_API_KEY` under Commercial terms instead — at which point you'd just set that env var and drop the OAuth token.)
+
 ---
 
 ## Local development
