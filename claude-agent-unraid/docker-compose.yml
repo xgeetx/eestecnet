@@ -1,0 +1,19 @@
+# For local runs and the Unraid "Compose Manager" plugin.
+#
+# Two ways to get the image:
+#   1. Build locally (default below): `docker compose up -d --build`
+#   2. Pull the image GitHub Actions pushed to GHCR: comment out `build:` and
+#      uncomment `image:` with your repo path.
+services:
+  claude-agent:
+    container_name: claude-agent-unraid
+    build: .
+    # image: ghcr.io/OWNER/REPO:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    volumes:
+      # Persists the Claude config/credential cache and the agent's workspace.
+      - ./data:/data
